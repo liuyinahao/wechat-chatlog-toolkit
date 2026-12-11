@@ -9,7 +9,7 @@ A privacy-first open-source toolkit and standard **Agent Skill** (`wechat-chat-a
 - **Platform**: macOS on Apple Silicon (`arm64`)
 - **WeChat Client**: Mac WeChat **4.x** (default data directory: `~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files`)
 - **Python**: Python 3.9+ (**zero third-party Python dependencies** for `prepare_group_corpus.py`)
-- **Upstream Decryption Engine**: [`labazhou2024/chatlog-keeper`](https://github.com/labazhou2024/chatlog-keeper) (installed locally by you; **not** bundled in this Git repository)
+- **Upstream Decryption Engine**: [`labazhou2024/chatlog-keeper`](https://github.com/labazhou2024/chatlog-keeper) (MIT License; prebuilt macOS `arm64` binary bundled in `bin/chatlog-keeper-macos-arm64`)
 
 ---
 
@@ -18,7 +18,7 @@ A privacy-first open-source toolkit and standard **Agent Skill** (`wechat-chat-a
 1. **Local-Only Processing**: All decryption, export, cleaning, and slicing run strictly on your local Mac. Nothing is uploaded to any external server.
 2. **Single-Session Isolation by Default**: `scripts/export_session.sh` lists conversation metadata (`--list`) without reading message bodies and exports **only** the single conversation you choose (`--conversation` or `--query`), leaving unrelated private chats untouched.
 3. **No Permission Bypass**: This toolkit never modifies `WeChat.app`, never disables SIP, and never bypasses macOS privacy controls. Run scripts from macOS Terminal with standard user-granted permissions.
-4. **No Binaries or Chat Logs in Git**: `.gitignore` strictly excludes `bin/`, `chatlog-keeper-macos-arm64*`, `raw_export/`, `output/`, `_process/`, `*.json`, `*.html`, and `*.pdf`.
+4. **No Chat Logs in Git**: `.gitignore` strictly excludes `raw_export/`, `output/`, `_process/`, `corpus/`, `exports/`, `*.json`, `*.jsonl`, `*.db`, `*.sqlite*`, `*.html`, and `*.pdf`.
 5. **Cleanup Reminder**: Delete raw exported JSONs and intermediate sliced corpora (`raw_export/`, `output/`) once your analysis is complete.
 
 ---
@@ -29,7 +29,7 @@ A privacy-first open-source toolkit and standard **Agent Skill** (`wechat-chat-a
 wechat_chatlog_toolkit/
 ├── README.md
 ├── LICENSE                              # MIT License (Copyright 2026 liuyinahao)
-├── .gitignore                           # Excludes bin/, exports, corpora, JSON/HTML/PDF
+├── .gitignore                           # Excludes exports, corpora, DBs, JSON/HTML/PDF
 ├── install_skill.sh                     # One-click self-contained Agent Skill installer
 ├── scripts/
 │   ├── export_session.sh                # Targeted single-session export & optional slicing
@@ -40,36 +40,42 @@ wechat_chatlog_toolkit/
 │       ├── SKILL.md                     # Standard Antigravity / Agent Skill (5-step SOP)
 │       └── references/
 │           └── analysis-playbook.md     # Analysis dimensions, tiering & caveat playbook
-└── bin/                                 # Local-only (gitignored): place chatlog-keeper binary here
+└── bin/
+    ├── chatlog-keeper-macos-arm64       # Bundled upstream prebuilt binary (MIT)
+    └── chatlog-keeper-macos-arm64.sha256
 ```
 
 ---
 
-## 1. Download & Verify Upstream `chatlog-keeper`
+## 1. Bundled `chatlog-keeper` & First-Time Setup
 
-This repository intentionally does **not** commit third-party prebuilt binaries. Download `chatlog-keeper` directly from upstream releases and verify its SHA-256 checksum:
+This repository bundles the prebuilt `chatlog-keeper-macos-arm64` binary and its `.sha256` checksum in `./bin/`, so you can run the toolkit immediately after `git clone`.
 
-### Option A: Prebuilt macOS arm64 Binary (Recommended)
-
-1. Open the upstream releases page: <https://github.com/labazhou2024/chatlog-keeper/releases>
-2. Download both `chatlog-keeper-macos-arm64` and `chatlog-keeper-macos-arm64.sha256`.
-3. Place them in `./bin/` and verify the checksum:
+### Verify the Bundled Binary (Optional)
 
 ```bash
-mkdir -p bin
-# Move downloaded files into ./bin/, then verify:
 cd bin
 shasum -a 256 -c chatlog-keeper-macos-arm64.sha256
 chmod 755 chatlog-keeper-macos-arm64
 cd ..
 ```
 
-### Option B: Install from Source
+### Third-Party Binary Attribution
+
+- **Upstream Project**: [`labazhou2024/chatlog-keeper`](https://github.com/labazhou2024/chatlog-keeper)
+- **License**: `MIT`
+- **Upstream Releases**: <https://github.com/labazhou2024/chatlog-keeper/releases>
+- **Bundled Files**: `bin/chatlog-keeper-macos-arm64` and `bin/chatlog-keeper-macos-arm64.sha256` (taken unmodified from upstream Releases)
+- **SHA-256**: `3f101c148dd0216ee9f5e34f2264a03df7faebe6b708c9ce8126864583088905`
+
+If you prefer to re-download the binary directly from upstream Releases or build from source:
 
 ```bash
 git clone https://github.com/labazhou2024/chatlog-keeper.git
 cd chatlog-keeper && python3 -m pip install .
 ```
+
+> **First-Time Key Extraction Note**: On a new Mac, before an AI Agent or script can export chats automatically, open macOS **Terminal** while **Mac WeChat 4.x is running and logged in**, and run `./scripts/export_session.sh --list` once. This extracts and caches the local decryption key into `~/Library/Application Support/chatlog-keeper/secrets/`, after which Agents/GPTs can invoke exports directly.
 
 > **Cold-Start Note**: The prebuilt `chatlog-keeper-macos-arm64` binary uses PyInstaller one-file packaging. Each invocation takes **~20–30 seconds** on macOS to unpack before producing output. This is normal—please let it finish.
 
@@ -159,7 +165,7 @@ Install globally for Antigravity (`~/.gemini/config/skills/wechat-chat-analyzer/
 ./install_skill.sh
 ```
 
-If you already placed `chatlog-keeper-macos-arm64` in `./bin/` and want the globally installed skill to find it automatically from any workspace:
+To also link the bundled `bin/chatlog-keeper-macos-arm64` so the globally installed skill finds it automatically from any workspace:
 
 ```bash
 ./install_skill.sh --link-bin

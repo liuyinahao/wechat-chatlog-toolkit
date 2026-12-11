@@ -1,8 +1,3 @@
-# Local prebuilt third-party binaries (keep locally in bin/, never commit to Git)
-bin/
-chatlog-keeper-macos-arm64
-chatlog-keeper-macos-arm64*
-
 # Exported chat logs, sliced corpora, and intermediate analysis outputs (privacy-sensitive)
 raw_export/
 output/
