@@ -9,7 +9,42 @@ A privacy-first open-source toolkit and standard **Agent Skill** (`wechat-chat-a
 - **Platform**: macOS on Apple Silicon (`arm64`)
 - **WeChat Client**: Mac WeChat **4.x** (default data directory: `~/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files`)
 - **Python**: Python 3.9+ (**zero third-party Python dependencies** for `prepare_group_corpus.py`)
-- **Upstream Decryption Engine**: [`labazhou2024/chatlog-keeper`](https://github.com/labazhou2024/chatlog-keeper) (MIT License; prebuilt macOS `arm64` binary bundled in `bin/chatlog-keeper-macos-arm64`)
+- **Upstream Decryption Engine**: [`labazhou2024/chatlog-keeper`](https://github.com/labazhou2024/chatlog-keeper) (MIT License; prebuilt macOS `arm64` binary from **`v0.3.5`** bundled in `bin/chatlog-keeper-macos-arm64`)
+
+---
+
+## WeChat Version & Tool Compatibility
+
+The bundled `bin/chatlog-keeper-macos-arm64` binary is taken unmodified from upstream **`labazhou2024/chatlog-keeper` `v0.3.5`** (SHA-256: `3f101c148dd0216ee9f5e34f2264a03df7faebe6b708c9ce8126864583088905`).
+
+### Compatibility Matrix
+
+| Component / Scenario | Status | Notes |
+|---|---|---|
+| **macOS Apple Silicon (`arm64`)** | ✅ Supported | Required for the bundled `chatlog-keeper-macos-arm64` binary. |
+| **Mac WeChat `4.1.11` (269136), `4.1.12` (269364), `4.1.13` (269579), `4.1.15` (270100/270102)** | ✅ Officially Supported | Listed in upstream `chatlog-keeper` README (passive scan + active startup capture after exact signature preflight). |
+| **Mac WeChat `4.2.1` (270688)** | ✅ Locally Verified | Tested on Apple Silicon macOS with `v0.3.5` (`extract-key` + single-session export). |
+| **Newer Mac WeChat `4.x` auto-updates** | ⚠️ Check Upstream | Future WeChat updates may change key/DB layout and break `extract-key` or decryption until upstream `chatlog-keeper` updates. |
+| **Mac WeChat `3.x`** | ❌ Unsupported | Legacy 3.x database/key formats are not supported by this toolkit. |
+| **Intel Mac (`x86_64`)** | ❌ Unsupported (bundled binary) | `bin/chatlog-keeper-macos-arm64` is `arm64`-only and will not run natively on Intel Macs. |
+| **Windows / Linux** | ❌ Unsupported (this toolkit) | Upstream `chatlog-keeper` supports Windows & Linux `x86_64`, but this toolkit's wrapper scripts and bundled binary target Apple Silicon macOS only. |
+
+### One-Line Compatibility Self-Check
+
+Before exporting, run this command to check your Mac architecture and installed WeChat version/build:
+
+```bash
+echo "arch=$(uname -m) wechat=$(defaults read /Applications/WeChat.app/Contents/Info.plist CFBundleShortVersionString) build=$(defaults read /Applications/WeChat.app/Contents/Info.plist CFBundleVersion)"
+```
+
+Verify that `arch=arm64` and check your WeChat version against the matrix above and [upstream Releases / Issues](https://github.com/labazhou2024/chatlog-keeper/releases).
+
+### Upgrading `chatlog-keeper` After a WeChat Update
+
+If WeChat auto-updates and `extract-key` or decryption fails:
+1. Check [`labazhou2024/chatlog-keeper/releases`](https://github.com/labazhou2024/chatlog-keeper/releases) for a newer `chatlog-keeper-macos-arm64` release.
+2. Download the new `chatlog-keeper-macos-arm64` (and `.sha256`), verify its checksum, and replace `bin/chatlog-keeper-macos-arm64` (or set `CHATLOG_KEEPER_BIN=/path/to/new/chatlog-keeper-macos-arm64`).
+3. Re-run `./scripts/export_session.sh --list` in macOS Terminal.
 
 ---
 
