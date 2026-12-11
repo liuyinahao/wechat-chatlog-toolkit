@@ -1,0 +1,37 @@
+# Local prebuilt third-party binaries (keep locally in bin/, never commit to Git)
+bin/
+chatlog-keeper-macos-arm64
+chatlog-keeper-macos-arm64*
+
+# Exported chat logs, sliced corpora, and intermediate analysis outputs (privacy-sensitive)
+raw_export/
+output/
+_process/
+corpus/
+exports/
+*.json
+*.jsonl
+*.db
+*.sqlite
+*.sqlite3
+*.html
+*.pdf
+
+# OS and editor artifacts
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
